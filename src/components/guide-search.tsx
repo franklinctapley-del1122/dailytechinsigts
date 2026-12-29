@@ -1,0 +1,6 @@
+"use client";
+import {useMemo,useState, type FormEvent} from "react";
+import {useRouter} from "next/navigation";
+import Link from "next/link";
+import {publishedGuides} from "@/lib/content";
+export default function GuideSearch(){const [query,setQuery]=useState("");const router=useRouter();const results=useMemo(()=>{const q=query.trim().toLowerCase();return q?publishedGuides().filter(g=>(g.title+" "+g.query+" "+g.brand+" "+g.model).toLowerCase().includes(q)).slice(0,5):[];},[query]);function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(results[0])router.push("/"+results[0].category+"/"+results[0].slug+"/");}return <div className="guide-search"><form onSubmit={submit}><label className="sr-only" htmlFor="guide-search-input">Search your device or problem</label><input id="guide-search-input" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search your device or problem..." autoComplete="off"/><button type="submit" disabled={!results.length}>Find a Fix</button></form>{query.trim()&&<div className="search-results" role="listbox" aria-label="Matching troubleshooting guides">{results.length?results.map(g=><Link role="option" key={g.slug} href={"/"+g.category+"/"+g.slug+"/"} onClick={()=>setQuery("")}>{g.title}</Link>):<p>No matching guide yet. Try a model name such as Redmi Buds 5.</p>}</div>}</div>;}
